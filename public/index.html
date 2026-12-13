@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Secret Hitler · Cabinet Voice Table</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="table-grain" aria-hidden="true"></div>
+  <div id="conn-lost-banner" class="conn-lost-banner hidden" role="alert">
+    Connection to Cabinet lost — automatically reconnecting your seat...
+  </div>
+  <div id="policy-reveal-flash" class="policy-reveal-flash hidden" aria-live="polite"></div>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ═══════════════ LANDING / ROOM ENTRY ═══════════════ -->
+  <section id="view-landing" class="landing-screen">
+    <div class="landing-poster">
+      <div class="poster-ribbon">
+        <span class="ribbon-blue"></span>
+        <span class="ribbon-gold"></span>
+        <span class="ribbon-red"></span>
+      </div>
+
+      <div class="poster-inner">
+        <div class="poster-emblem-row">
+          <span class="emblem-mini emblem-lib" id="landing-dove-svg"></span>
+          <span class="crest-badge">BERLIN 1932 · CABINET VOICE TABLE</span>
+          <span class="emblem-mini emblem-fas" id="landing-crest-svg"></span>
+        </div>
+
+        <h1 class="brand-title">SECRET HITLER</h1>
+        <p class="brand-subtitle">
+          Play on a tactile tabletop with <strong>built-in live voice chat</strong> on every delegate's seat.
+          Pure audio — <strong>zero cameras, zero Google Meet tabs</strong>.
+        </p>
+
+        <div class="entry-tabs" role="tablist">
+          <button id="tab-create" class="entry-tab active" role="tab" aria-selected="true">Create Table</button>
+          <button id="tab-join" class="entry-tab" role="tab" aria-selected="false">Join by Code</button>
+        </div>
+
+        <form id="entry-form" class="entry-form">
+          <div class="field-group">
+            <label for="input-name">Your Delegate Name</label>
+            <input id="input-name" type="text" maxlength="22" placeholder="e.g. Saksham" autocomplete="nickname" required />
+          </div>
+
+          <div id="join-code-group" class="field-group hidden">
+            <label for="input-room-code">5-Letter Table Code</label>
+            <input id="input-room-code" type="text" maxlength="6" placeholder="e.g. K7M2P" autocomplete="off" class="code-input" />
+          </div>
+
+          <label class="checkbox-row">
+            <input id="input-auto-voice" type="checkbox" checked />
+            <span>Auto-connect <strong>Audio-Only Voice</strong> on entry (no camera)</span>
+          </label>
+
+          <button id="btn-entry-submit" type="submit" class="btn btn-crimson btn-lg">
+            Open New Cabinet Table
+          </button>
+          <p id="entry-error" class="form-error hidden"></p>
+        </form>
+
+        <div class="landing-perks">
+          <div class="perk">
+            <span class="perk-dot dot-live"></span>
+            <span>Real-time glowing voice halo &amp; VU bars on whoever is speaking</span>
+          </div>
+          <div class="perk">
+            <span class="perk-dot dot-gold"></span>
+            <span>Official 5–10 player rules, wooden placards, secret envelope &amp; auto-mute executed</span>
+          </div>
+          <div class="perk">
+            <span class="perk-dot dot-lib"></span>
+            <span>One shareable link works smoothly on laptops &amp; phones</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ MAIN CABINET TABLE SHELL ═══════════════ -->
+  <section id="view-room" class="room-shell hidden">
+    <!-- Top Cabinet Header -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="brand-lockup">
+          <span class="mini-brand">SECRET HITLER</span>
+          <span class="brand-sub-tag">VOICE TABLE</span>
+        </div>
+        <button id="btn-copy-invite" class="room-code-pill" title="Click to copy invite link">
+          <span class="pill-label">TABLE</span>
+          <strong id="header-room-code">-----</strong>
+          <span class="copy-hint">Copy Invite</span>
+        </button>
+        <span id="header-round-badge" class="meta-pill hidden">Session 1</span>
+      </div>
+
+      <div class="top-right">
+        <button id="btn-open-matrix" class="btn btn-ghost btn-sm hidden" title="Visual Vote & Claim History Matrix (Shortcut: H)">
+          <span class="btn-svg" id="matrix-btn-icon"></span>
+          <span>Vote Matrix <kbd>H</kbd></span>
+          <span id="conflict-dot" class="conflict-dot hidden" title="Claim conflict detected!">!</span>
+        </button>
+        <button id="btn-toggle-sfx" class="icon-btn" title="Toggle Tabletop SFX" aria-label="Toggle Sound FX"></button>
+        <button id="btn-open-rules" class="icon-btn" title="Cabinet Rules & Voice Shortcuts" aria-label="Rules and shortcuts">?</button>
+        <button id="btn-toggle-drawer" class="btn btn-ghost btn-sm">
+          Chronicle &amp; Chat <span id="chat-unread-badge" class="unread-dot hidden">0</span>
+        </button>
+        <button id="btn-leave-room" class="btn btn-danger-ghost btn-sm" title="Leave table">Leave</button>
+      </div>
+    </header>
+
+    <!-- Phase Ribbon + Secret Wax-Sealed Envelope Trigger -->
+    <div id="phase-banner" class="phase-banner">
+      <div class="phase-banner-inner">
+        <div class="phase-banner-left">
+          <span id="phase-tag" class="phase-tag">LOBBY</span>
+          <span id="phase-text" class="phase-text">Waiting for delegates to gather around the table...</span>
+        </div>
+
+        <div class="phase-banner-right">
+          <button id="btn-nudge" class="btn btn-ghost btn-sm hidden" title="Send a gentle turn reminder chime to the table">
+            <span class="btn-svg" id="nudge-btn-icon"></span>
+            <span>Nudge</span>
+          </button>
+
+          <div id="secret-dossier-wrap" class="secret-dossier-wrap hidden">
+            <button id="btn-peek-role" class="btn-dossier" title="Click or press R to open your wax-sealed role envelope">
+              <span class="dossier-svg" id="dossier-btn-icon"></span>
+              <span id="btn-peek-role-label">Secret Envelope (R)</span>
+            </button>
+            <div id="secret-dossier-card" class="secret-dossier-card hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ LOBBY VIEW ═══════════════ -->
+    <main id="panel-lobby" class="lobby-workspace hidden">
+      <div class="lobby-seats-header">
+        <div>
+          <h2 class="section-heading">Seated Delegates</h2>
+          <p id="lobby-role-preview" class="section-sub">5–10 delegates required · Voice chat is live right now</p>
+        </div>
+        <div class="lobby-header-actions">
+          <button id="btn-open-avatars" class="btn btn-ghost btn-sm">Change Portrait (12 Free)</button>
+          <span id="lobby-seat-count" class="seat-counter-pill">1 / 10</span>
+        </div>
+      </div>
+
+      <div id="lobby-seats-grid" class="lobby-seats-grid"></div>
+
+      <div class="lobby-grid">
+        <div class="lobby-card lobby-card-primary">
+          <div class="card-kicker">INVITE LINK</div>
+          <h3>Gather Your Group</h3>
+          <p class="muted-text">
+            Send this single link — friends land directly at your table with voice ready. No Google Meet link needed.
+          </p>
+          <div class="invite-box">
+            <input id="lobby-invite-url" type="text" readonly />
+            <button id="btn-lobby-copy" class="btn btn-gold btn-sm">Copy Link</button>
+          </div>
+
+          <div id="host-actions-wrap" class="host-actions hidden">
+            <button id="btn-start-game" class="btn btn-crimson btn-lg" disabled>
+              Open Session (Need 5 Players)
+            </button>
+            <div class="bot-btn-row">
+              <button id="btn-fill-bots" class="btn btn-gold btn-sm">
+                Quick Fill to 5 Bots
+              </button>
+              <button id="btn-add-bot" class="btn btn-ghost btn-sm">
+                + Add 1 AI Delegate
+              </button>
+            </div>
+          </div>
+          <p id="waiting-host-note" class="muted-text hidden">
+            Waiting for the host to gavel in the session. Test your mic in the radio bar below!
+          </p>
+        </div>
+
+        <div class="lobby-card">
+          <div class="card-kicker">HOUSE RULES</div>
+          <h3>Voice &amp; Table Protocol</h3>
+          <div class="settings-list">
+            <label class="toggle-row">
+              <div>
+                <strong>Auto-Mute Executed Delegates</strong>
+                <small>Assassinated players are automatically silenced until game end</small>
+              </div>
+              <input id="setting-auto-mute-dead" type="checkbox" checked />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Strict Legislative Silence</strong>
+                <small>Silences President &amp; Chancellor while picking policy tiles</small>
+              </div>
+              <input id="setting-legislative-silence" type="checkbox" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Debate &amp; Claims Gate (End Term)</strong>
+                <small>Pauses after enactment for voice claims &amp; conflict detection</small>
+              </div>
+              <input id="setting-manual-end-term" type="checkbox" checked />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Shuffle Seating Order</strong>
+                <small>Randomizes table order when the session opens</small>
+              </div>
+              <input id="setting-shuffle-seats" type="checkbox" checked />
+            </label>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ═══════════════ ACTIVE GAME 3-ZONE CABINET ARENA ═══════════════ -->
+    <main id="panel-board" class="arena-workspace hidden">
+      <!-- Left Wing Delegates -->
+      <aside class="arena-wing arena-wing-left" aria-label="Left table delegates">
+        <div id="seats-left" class="wing-seats-stack"></div>
+      </aside>
+
+      <!-- Center Cabinet Boards + Decks + Action Stage -->
+      <section class="arena-center" aria-label="Cabinet policy boards">
+        <!-- Contextual Tabletop Action Tray (Voting / Policies / Powers / Game Over) -->
+        <div id="action-stage" class="action-stage hidden"></div>
+
+        <!-- Authentic Twin Boards -->
+        <div class="boards-cabinet">
+          <!-- LIBERAL MAT -->
+          <div class="policy-board board-liberal">
+            <div class="board-rivet tl"></div><div class="board-rivet tr"></div>
+            <div class="board-rivet bl"></div><div class="board-rivet br"></div>
+
+            <div class="board-top-row">
+              <div class="board-title-group">
+                <span class="board-crest" id="board-liberal-crest"></span>
+                <div>
+                  <span class="board-title">LIBERAL</span>
+                  <span class="board-subtitle">ENACT 5 POLICIES TO WIN</span>
+                </div>
+              </div>
+              <div class="board-right-meta">
+                <div class="election-tracker-box" title="3 rejected governments in a row enact the top policy card automatically">
+                  <span class="tracker-title">ELECTION TRACKER</span>
+                  <div id="election-tracker-pips" class="tracker-dial">
+                    <span class="dial-pip" data-idx="1">1</span>
+                    <span class="dial-line"></span>
+                    <span class="dial-pip" data-idx="2">2</span>
+                    <span class="dial-line"></span>
+                    <span class="dial-pip dial-chaos" data-idx="3">CHAOS</span>
+                  </div>
+                </div>
+                <span id="liberal-counter" class="board-count">0 / 5</span>
+              </div>
+            </div>
+
+            <div id="liberal-slots" class="policy-slots slots-5"></div>
+          </div>
+
+          <!-- FASCIST MAT -->
+          <div class="policy-board board-fascist">
+            <div class="board-rivet tl"></div><div class="board-rivet tr"></div>
+            <div class="board-rivet bl"></div><div class="board-rivet br"></div>
+
+            <div class="board-top-row">
+              <div class="board-title-group">
+                <span class="board-crest" id="board-fascist-crest"></span>
+                <div>
+                  <span class="board-title">FASCIST</span>
+                  <span class="board-subtitle" id="fascist-tier-badge">5–6 DELEGATES BOARD</span>
+                </div>
+              </div>
+              <div class="board-right-meta">
+                <span id="hitler-danger-pill" class="danger-pill">3+ = HITLER CHANCELLOR WINS</span>
+                <span id="fascist-counter" class="board-count">0 / 6</span>
+              </div>
+            </div>
+
+            <div id="fascist-slots" class="policy-slots slots-6"></div>
+          </div>
+
+          <!-- Physical Card Decks & Live Card Math Bar -->
+          <div class="decks-tray">
+            <div class="deck-pile">
+              <div class="deck-stack deck-draw">
+                <span id="deck-draw-count">17</span>
+              </div>
+              <div class="deck-info">
+                <strong>Draw Pile</strong>
+                <small>Reshuffles &lt;3</small>
+              </div>
+            </div>
+
+            <div class="deck-divider"></div>
+
+            <div class="intel-math-box" title="Live public faction count & remaining unenacted policies in deck + discard">
+              <div class="intel-row">
+                <span class="intel-label">FACTIONS</span>
+                <span id="math-factions" class="intel-values">3 Lib · 1 Fas · 1 Hitler</span>
+              </div>
+              <div class="intel-row">
+                <span class="intel-label">UNENACTED</span>
+                <span id="math-unenacted" class="intel-values">6 Liberal · 11 Fascist</span>
+              </div>
+            </div>
+
+            <div class="deck-divider"></div>
+
+            <div class="deck-pile">
+              <div class="deck-stack deck-discard">
+                <span id="deck-discard-count">0</span>
+              </div>
+              <div class="deck-info">
+                <strong>Discard</strong>
+                <small id="veto-status-text">Veto at 5F</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Wing Delegates + Live Cabinet Ticker -->
+      <aside class="arena-wing arena-wing-right" aria-label="Right table delegates">
+        <div id="seats-right" class="wing-seats-stack"></div>
+
+        <div class="mini-chronicle-card">
+          <div class="mini-chronicle-head">
+            <span>RECENT MINUTES</span>
+            <div style="display:flex; gap:10px;">
+              <button id="btn-mini-matrix" class="link-btn">Matrix</button>
+              <button id="btn-expand-log" class="link-btn">Full Log →</button>
+            </div>
+          </div>
+          <div id="mini-log-list" class="mini-log-list"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ═══════════════ VINTAGE RADIO VOICE CONSOLE (BOTTOM DOCK) ═══════════════ -->
+    <footer class="voice-dock" aria-label="Broadcast voice controls">
+      <div class="voice-dock-inner">
+        <div class="voice-left">
+          <button id="btn-join-voice" class="btn btn-voice-join">
+            <span class="btn-svg" id="join-voice-svg"></span>
+            <span>Join Table Voice (No Camera)</span>
+          </button>
+          <div id="voice-status-cluster" class="voice-status-cluster hidden">
+            <span id="voice-conn-dot" class="conn-dot"></span>
+            <div class="voice-status-text">
+              <strong id="voice-conn-label">ON AIR · AUDIO ONLY</strong>
+              <small id="voice-peer-summary">0 voice peers connected</small>
+            </div>
+          </div>
+        </div>
+
+        <div id="voice-controls-center" class="voice-center hidden">
+          <button id="btn-mute" class="voice-btn" title="Toggle Microphone Mute (M)">
+            <span class="btn-svg" id="btn-mute-icon"></span>
+            <span id="btn-mute-label">Mic On</span>
+            <kbd>M</kbd>
+          </button>
+
+          <div class="vu-meter" id="local-vu-meter" title="Live microphone level" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <button id="btn-ptt-toggle" class="voice-btn" title="Switch between Open Mic and Push-to-Talk">
+            <span class="btn-svg" id="btn-ptt-icon"></span>
+            <span id="btn-ptt-mode-label">Open Mic</span>
+          </button>
+
+          <button id="btn-ptt-hold" class="voice-btn voice-btn-ptt hidden" title="Hold Space or hold this button to speak">
+            HOLD TO TALK <kbd>Space</kbd>
+          </button>
+
+          <button id="btn-deafen" class="voice-btn" title="Toggle Deafen (D)">
+            <span class="btn-svg" id="btn-deafen-icon"></span>
+            <span id="btn-deafen-label">Deafen</span>
+            <kbd>D</kbd>
+          </button>
+        </div>
+
+        <div id="voice-controls-right" class="voice-right hidden">
+          <select id="select-mic-device" class="mic-select" title="Switch Microphone" aria-label="Microphone device">
+            <option value="">Default Microphone</option>
+          </select>
+          <button id="btn-voice-reconnect" class="icon-btn" title="Reconnect Voice Mesh" aria-label="Reconnect voice">↻</button>
+          <button id="btn-leave-voice" class="btn btn-danger-ghost btn-sm" title="Disconnect voice">Hang Up</button>
+        </div>
+      </div>
+      <div id="force-mute-banner" class="force-mute-banner hidden"></div>
+    </footer>
+  </section>
+
+  <!-- ═══════════════ SLIDE-OVER CHRONICLE & CHAT DRAWER ═══════════════ -->
+  <aside id="side-drawer" class="side-drawer hidden" aria-label="Cabinet chronicle and chat">
+    <div class="drawer-header">
+      <div class="drawer-tabs">
+        <button id="drawer-tab-log" class="drawer-tab active">Chronicle</button>
+        <button id="drawer-tab-chat" class="drawer-tab">Table Chat</button>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn" aria-label="Close drawer">✕</button>
+    </div>
+
+    <div id="drawer-pane-log" class="drawer-body">
+      <div id="log-list" class="log-list"></div>
+    </div>
+
+    <div id="drawer-pane-chat" class="drawer-body hidden">
+      <div id="chat-list" class="chat-list"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" maxlength="280" placeholder="Drop a claim or note..." autocomplete="off" />
+        <button type="submit" class="btn btn-gold btn-sm">Send</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ PER-PLAYER AUDIO POPOVER ═══════════════ -->
+  <div id="peer-audio-popover" class="peer-popover hidden" role="dialog" aria-label="Delegate audio controls">
+    <div class="popover-head">
+      <strong id="popover-player-name">Delegate</strong>
+      <button id="btn-close-popover" class="icon-btn-xs">✕</button>
+    </div>
+    <label class="popover-slider-label">
+      <span>Volume: <strong id="popover-vol-pct">100%</strong></span>
+      <input id="popover-vol-range" type="range" min="0" max="100" value="100" />
+    </label>
+    <button id="btn-popover-local-mute" class="btn btn-ghost btn-sm" style="width: 100%;">
+      Mute Delegate Locally
+    </button>
+  </div>
+
+  <!-- ═══════════════ RULES & SHORTCUTS MODAL ═══════════════ -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Cabinet Rules &amp; Radio Controls</h2>
+        <button id="btn-close-rules" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body rules-grid">
+        <div>
+          <h4>Victory Conditions</h4>
+          <ul>
+            <li><strong>Liberals win</strong> by enacting <strong>5 Liberal policies</strong> OR <strong>executing Hitler</strong>.</li>
+            <li><strong>Fascists win</strong> by enacting <strong>6 Fascist policies</strong> OR electing <strong>Hitler as Chancellor</strong> once 3+ Fascist policies are on the board.</li>
+          </ul>
+          <h4>Elections &amp; Term Limits</h4>
+          <ul>
+            <li>The President nominates an eligible Chancellor. Everyone votes simultaneously (<strong>strictly &gt;50% JA!</strong> passes; ties fail).</li>
+            <li>The previous Chancellor (and previous President while &gt;5 players are alive) are <strong>Term Limited</strong>.</li>
+            <li>3 failed ballots in a row trigger <strong>CHAOS</strong>: the top deck policy is enacted automatically and term limits reset.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Built-In Voice Shortcuts</h4>
+          <ul class="shortcut-list">
+            <li><kbd>M</kbd> Mute / Unmute Microphone</li>
+            <li><kbd>D</kbd> Deafen (mute mic + all incoming voices)</li>
+            <li><kbd>Space</kbd> Hold to Talk (when PTT mode is enabled)</li>
+            <li><kbd>R</kbd> Open / Close your Secret Role Envelope</li>
+            <li><kbd>H</kbd> Open / Close the Vote &amp; Claim Matrix</li>
+          </ul>
+          <h4>Deduction &amp; Voice Perks</h4>
+          <ul>
+            <li>Click the <strong>?</strong> badge on any friend's plaque to privately tag them as <strong>Trust / Suspect / Fascist</strong> (visible only to you!).</li>
+            <li>Use the <strong>Vote Matrix (H)</strong> to review every round's JA!/NEIN! ballots and automatic Claim Conflict flags.</li>
+            <li>Click the speaker icon on any friend's plaque to adjust their individual volume or mute them locally.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 12 FREE WEIMAR PORTRAITS PICKER MODAL ═══════════════ -->
+  <div id="modal-avatars" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2>Choose Your Delegate Portrait</h2>
+        <button id="btn-close-avatars" class="icon-btn">✕</button>
+      </div>
+      <p class="muted-text" style="margin-top:-4px;">All 12 Weimar portraits are unlocked free — zero social sharing required.</p>
+      <div id="avatar-picker-grid" class="avatar-picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ OPENING SECRET ROLE REVEAL MODAL ═══════════════ -->
+  <div id="modal-role-reveal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="role-reveal-card" class="role-reveal-dossier"></div>
+  </div>
+
+  <!-- ═══════════════ VISUAL VOTE & CLAIM MATRIX MODAL (H) ═══════════════ -->
+  <div id="modal-matrix" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h2>Vote &amp; Policy Claim Matrix</h2>
+        <button id="btn-close-matrix" class="icon-btn">✕</button>
+      </div>
+      <p class="muted-text" style="margin-top:-4px;">
+        Every ballot, enacted policy, and President vs. Chancellor claim — contradictions are automatically flagged as <strong style="color:#ff9482;">CONFLICT</strong>.
+      </p>
+      <div id="matrix-table-wrap" class="matrix-table-wrap"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

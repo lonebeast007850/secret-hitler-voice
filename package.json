@@ -1,0 +1,17 @@
+{
+  "name": "secret-hitler-voice",
+  "version": "1.0.0",
+  "description": "All-in-one Secret Hitler online tabletop with built-in WebRTC voice chat (no camera, no Google Meet needed).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/gameEngine.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
